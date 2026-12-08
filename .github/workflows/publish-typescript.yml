@@ -12,6 +12,11 @@ jobs:
   publish:
     name: Publish
     runs-on: ubuntu-latest
+    # npm trusted publishing: the job proves it is this workflow with an
+    # OIDC token instead of an npm token, like the other @tachyon-sdk packages.
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         working-directory: typescript
@@ -21,30 +26,18 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
+
+      - name: Use an npm that supports trusted publishing
+        run: npm install -g npm@^11.5.1
 
       - name: Install dependencies
         run: npm ci
 
-      # Without the secret there is nothing to publish with, so skip instead of
-      # failing every push to main.
-      - name: Check for the npm token
-        id: token
-        run: |
-          if [ -z "${NPM_TOKEN}" ]; then
-            echo "::notice::NPM_TOKEN is not set; skipping publish."
-            echo "present=false" >> $GITHUB_OUTPUT
-          else
-            echo "present=true" >> $GITHUB_OUTPUT
-          fi
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-
       # Publishing is version-driven: bump typescript/package.json to release.
       - name: Check if already published
         id: check
-        if: steps.token.outputs.present == 'true'
         run: |
           PKG_NAME=$(node -p "require('./package.json').name")
           PKG_VERSION=$(node -p "require('./package.json').version")
@@ -54,8 +47,6 @@ jobs:
           else
             echo "already_published=false" >> $GITHUB_OUTPUT
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Typecheck
         if: steps.check.outputs.already_published == 'false'
@@ -68,5 +59,3 @@ jobs:
       - name: Publish
         if: steps.check.outputs.already_published == 'false'
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

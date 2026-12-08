@@ -190,11 +190,16 @@ carries a version that is not on the registry yet
 (`.github/workflows/publish-typescript.yml`). Bump the version and record the
 change in [CHANGELOG.md](CHANGELOG.md).
 
-Two repository secrets gate this:
+Publishing uses npm trusted publishing, like the other `@tachyon-sdk`
+packages: the workflow proves its identity with a GitHub OIDC token, so no npm
+token is stored. The package's settings on npmjs.com must list
+`quantum-box/field-sdk` and `publish-typescript.yml` as its trusted publisher;
+without that the publish step fails with 404.
+
+One repository secret is optional:
 
 | Secret | Used by | Without it |
 |--------|---------|------------|
-| `NPM_TOKEN` | publish workflow | the job logs a notice and skips — nothing is published |
 | `FIELD_API_TOKEN` | nightly smoke workflow | the authenticated case is skipped; the rest still runs |
 
 The Rust crate is consumed as a git dependency and is marked `publish = false`;
