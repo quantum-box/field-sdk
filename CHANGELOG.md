@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## typescript 0.1.1
+
+### Changed
+
+- Published from GitHub Actions with npm trusted publishing instead of an npm
+  token. No change to the client itself.
+
+## typescript 0.1.0
+
 ### Changed
 
 - `kind`-tagged unions (`InvoiceBillToResponse`, `InvoiceBillToRequest`,
