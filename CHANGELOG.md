@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## typescript 0.1.2
+
+### Fixed
+
+- `import` from Node.js failed with `ERR_MODULE_NOT_FOUND`: the ESM build's
+  relative imports carry no file extension. Node.js now resolves the package to
+  the CommonJS build through a `node` export condition; bundlers still get the
+  ESM build.
+
 ## typescript 0.1.1
 
 ### Changed
