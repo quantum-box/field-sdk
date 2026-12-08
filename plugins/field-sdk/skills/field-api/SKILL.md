@@ -12,7 +12,7 @@ Field の REST API を自分のプログラムから呼ぶための手順。接�
 | 言語 | 入れ方 |
 |------|--------|
 | Rust | `field-sdk = { git = "https://github.com/quantum-box/field-sdk" }`。再現性が要るなら `rev` か `tag` で固定する |
-| TypeScript | npm にはまだ公開されていない（`npm view @tachyon-sdk/field` は 404）。このリポジトリを clone して `npm install <clone>/typescript` で入れる。`prepare` がビルドする |
+| TypeScript | `npm install @tachyon-sdk/field` |
 
 SDK にない API は、同じヘッダーを付けて `fetch` / `reqwest` で直接呼ぶ（4 章）。
 
