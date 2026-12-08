@@ -1,0 +1,20 @@
+{
+  "name": "field-sdk",
+  "interface": {
+    "displayName": "TACHYON Field SDK"
+  },
+  "plugins": [
+    {
+      "name": "field-sdk",
+      "source": {
+        "source": "local",
+        "path": "./plugins/field-sdk"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

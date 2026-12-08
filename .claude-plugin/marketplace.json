@@ -1,0 +1,14 @@
+{
+  "name": "field-sdk",
+  "owner": {
+    "name": "Quantum Box"
+  },
+  "description": "Agent plugin for building apps on the TACHYON Field REST API with this SDK.",
+  "plugins": [
+    {
+      "name": "field-sdk",
+      "source": "./plugins/field-sdk",
+      "description": "Build against the TACHYON Field REST API: sign-in, tenant headers, finding endpoints, and the Rust and TypeScript clients."
+    }
+  ]
+}

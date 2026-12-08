@@ -16,6 +16,20 @@ Bridge, IAM, invoices, quotations, reservations, ...).
 Both clients default to production — `https://tachyon-field-api.txcloud.app` is
 baked into the generated code, so nothing but a token is required to make a call.
 
+## Agent plugin
+
+[`plugins/field-sdk`](plugins/field-sdk) is a Claude Code / Codex plugin whose
+`field-api` skill walks an agent through building on this API: tokens, tenant
+headers, finding endpoints, error and paging conventions, and calling what the
+SDK does not cover yet.
+
+```text
+/plugin marketplace add quantum-box/field-sdk
+/plugin install field-sdk@field-sdk
+```
+
+See [its README](plugins/field-sdk/README.md) for Codex and local use.
+
 ## Authentication
 
 Two things travel with every authenticated request:
