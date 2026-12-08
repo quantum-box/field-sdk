@@ -1,0 +1,16 @@
+{
+  "name": "field-sdk",
+  "version": "0.1.0",
+  "description": "Build against the TACHYON Field REST API: sign-in, tenant headers, finding endpoints, and the Rust and TypeScript clients.",
+  "author": {
+    "name": "Quantum Box"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "TACHYON Field SDK",
+    "shortDescription": "Build apps on the TACHYON Field API.",
+    "developerName": "Quantum Box",
+    "category": "Developer Tools",
+    "defaultPrompt": "TACHYON Field の API で取引先の一覧を取得する TypeScript のスクリプトを書いて。"
+  }
+}

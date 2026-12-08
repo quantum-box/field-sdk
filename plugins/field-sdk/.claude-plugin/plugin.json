@@ -1,0 +1,8 @@
+{
+  "name": "field-sdk",
+  "version": "0.1.0",
+  "description": "Build against the TACHYON Field REST API: sign-in, tenant headers, finding endpoints, and the Rust and TypeScript clients.",
+  "author": {
+    "name": "Quantum Box"
+  }
+}
