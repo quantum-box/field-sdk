@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "TACHYON Field 発表画面ヘルパー",
+  "description": "TACHYON Field の発表画面から送られた資料のページを、同じウィンドウの新しいタブで開きます。",
+  "version": "0.1.0",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://fieldv2.txcloud.app/*",
+        "https://app.txfield.com/*",
+        "https://*.txcloud.app/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["protocol.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
