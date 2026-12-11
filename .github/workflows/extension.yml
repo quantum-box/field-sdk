@@ -1,0 +1,33 @@
+name: extension
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - extensions/presenter-chrome/**
+      - .github/workflows/extension.yml
+  pull_request:
+    paths:
+      - extensions/presenter-chrome/**
+      - .github/workflows/extension.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  presenter-chrome:
+    name: presenter chrome extension
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extensions/presenter-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # ビルドはない。拡張機能の中のファイルがそのまま Chrome に読み込まれる。
+      - run: node --check background.js && node --check content.js && node --check protocol.js
+      # test/*.test.js を見つけて走らせる（アドレスの確かめ方・メッセージの読み方・manifest.json）。
+      - run: node --test
