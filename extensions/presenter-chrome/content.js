@@ -1,4 +1,4 @@
-// Field の画面に入り、発表画面からのメッセージを background.js に取り次ぐ。
+// Field の画面に入り、画面からのメッセージを background.js に取り次ぐ。
 // ページの中身は読まない。protocol.js を先に読み込んでおくこと（manifest.json の順番）。
 (function () {
   'use strict';
@@ -35,9 +35,6 @@
 
   window.addEventListener('message', (event) => {
     if (event.source !== window || event.origin !== origin) {
-      return;
-    }
-    if (!P.isPresenterPath(location.pathname)) {
       return;
     }
     const request = P.parsePageMessage(event.data);

@@ -64,13 +64,15 @@ test('isFieldLocation: Field の画面だけを認める', () => {
   assert.ok(!P.isFieldLocation('file:', ''));
 });
 
-test('isPresenterPageUrl: 発表画面のアドレスだけを認める', () => {
-  assert.ok(P.isPresenterPageUrl('https://fieldv2.txcloud.app/v1beta/tn_x/deals/d_1/present'));
-  assert.ok(P.isPresenterPageUrl('http://localhost:5173/deals/1/present?x=1'));
-  assert.ok(!P.isPresenterPageUrl('https://fieldv2.txcloud.app/v1beta/tn_x/deals/d_1'));
-  assert.ok(!P.isPresenterPageUrl('https://example.com/present'));
-  assert.ok(!P.isPresenterPageUrl(undefined));
-  assert.ok(!P.isPresenterPageUrl('nope'));
+test('isFieldPageUrl: Field の画面ならどれでも認め、ほかのサイトは認めない', () => {
+  assert.ok(P.isFieldPageUrl('https://fieldv2.txcloud.app/v1beta/tn_x/deals/d_1/present'));
+  assert.ok(P.isFieldPageUrl('http://localhost:5173/deals/1/present?x=1'));
+  assert.ok(P.isFieldPageUrl('https://fieldv2.txcloud.app/v1beta/tn_x/deals/d_1'));
+  assert.ok(P.isFieldPageUrl('https://app.txfield.com/'));
+  assert.ok(!P.isFieldPageUrl('https://other.txcloud.app/present'));
+  assert.ok(!P.isFieldPageUrl('https://example.com/present'));
+  assert.ok(!P.isFieldPageUrl(undefined));
+  assert.ok(!P.isFieldPageUrl('nope'));
 });
 
 const base = { channel: 'tachyon-field-presenter', direction: 'to-extension' };
@@ -155,5 +157,24 @@ test('manifest.json: Manifest V3 で、権限は storage だけ', () => {
   assert.deepEqual(manifest.content_scripts[0].js, ['protocol.js', 'content.js']);
   for (const file of ['background.js', 'content.js', 'protocol.js']) {
     assert.ok(fs.existsSync(path.join(dir, file)), file);
+  }
+});
+
+test('ストア用の manifest.json は本番の Field だけで動き、アイコンがそろっている', async () => {
+  const { storeManifest } = await import('../scripts/package.mjs');
+  const dir = path.join(__dirname, '..');
+  const source = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  const store = storeManifest(source);
+  assert.deepEqual(store.content_scripts[0].matches, [
+    'https://fieldv2.txcloud.app/*',
+    'https://app.txfield.com/*',
+  ]);
+  assert.equal(store.version, source.version);
+  assert.ok(source.content_scripts[0].matches.includes('http://localhost/*'), '元の設定は変えない');
+  assert.ok([...store.description].length <= 132);
+  for (const [size, file] of Object.entries(store.icons)) {
+    const png = fs.readFileSync(path.join(dir, file));
+    assert.equal(png.readUInt32BE(16), Number(size), file);
+    assert.equal(png.readUInt32BE(20), Number(size), file);
   }
 });

@@ -1,4 +1,4 @@
-// 発表画面のタブから頼まれて、同じウィンドウの中でタブを開く・切り替える・閉じる。
+// Field のタブから頼まれて、同じウィンドウの中でタブを開く・切り替える・閉じる。
 // 「tabs」権限は使わない。自分で開いたタブと、頼んできたタブだけを動かす。
 'use strict';
 
@@ -6,9 +6,9 @@ importScripts('protocol.js');
 
 const P = globalThis.TachyonFieldPresenter;
 
-// 発表画面のタブ ID → そのタブのために開いたタブ ID。
+// Field のタブ ID → そのタブのために開いたタブ ID。
 // サービスワーカーが止まっても消えないよう chrome.storage.session に置く。
-const STORAGE_KEY = 'openedTabByPresenterTab';
+const STORAGE_KEY = 'openedTabByFieldTab';
 
 async function loadMap() {
   const stored = await chrome.storage.session.get(STORAGE_KEY);
@@ -39,37 +39,37 @@ async function focusWindow(windowId) {
   await chrome.windows.update(windowId, { focused: true });
 }
 
-async function openUrl(presenterTab, url) {
+async function openUrl(fieldTab, url) {
   const map = await loadMap();
-  const key = String(presenterTab.id);
+  const key = String(fieldTab.id);
   const existingId = map[key];
   const existing = typeof existingId === 'number' ? await getTab(existingId) : null;
 
   let openedTab;
-  if (existing && existing.windowId === presenterTab.windowId) {
+  if (existing && existing.windowId === fieldTab.windowId) {
     openedTab = await chrome.tabs.update(existing.id, { url, active: true });
   } else {
     openedTab = await chrome.tabs.create({
       url,
-      windowId: presenterTab.windowId,
-      index: presenterTab.index + 1,
-      openerTabId: presenterTab.id,
+      windowId: fieldTab.windowId,
+      index: fieldTab.index + 1,
+      openerTabId: fieldTab.id,
       active: true,
     });
   }
   map[key] = openedTab.id;
   await saveMap(map);
-  await focusWindow(presenterTab.windowId);
+  await focusWindow(fieldTab.windowId);
 }
 
-async function showPresenter(presenterTab) {
-  await chrome.tabs.update(presenterTab.id, { active: true });
-  await focusWindow(presenterTab.windowId);
+async function showFieldTab(fieldTab) {
+  await chrome.tabs.update(fieldTab.id, { active: true });
+  await focusWindow(fieldTab.windowId);
 }
 
-async function closeOpened(presenterTab) {
+async function closeOpened(fieldTab) {
   const map = await loadMap();
-  const key = String(presenterTab.id);
+  const key = String(fieldTab.id);
   const openedId = map[key];
   if (typeof openedId === 'number') {
     delete map[key];
@@ -78,24 +78,24 @@ async function closeOpened(presenterTab) {
       await chrome.tabs.remove(openedId);
     }
   }
-  await showPresenter(presenterTab);
+  await showFieldTab(fieldTab);
 }
 
-async function handle(message, presenterTab) {
+async function handle(message, fieldTab) {
   switch (message.type) {
     case 'open-url': {
       const url = P.validateOpenUrl(message.url);
       if (url === null) {
         return { ok: false, error: P.ERRORS.invalidUrl };
       }
-      await openUrl(presenterTab, url);
+      await openUrl(fieldTab, url);
       return { ok: true };
     }
     case 'show-presenter':
-      await showPresenter(presenterTab);
+      await showFieldTab(fieldTab);
       return { ok: true };
     case 'close-opened':
-      await closeOpened(presenterTab);
+      await closeOpened(fieldTab);
       return { ok: true };
     default:
       return { ok: false, error: P.ERRORS.unknown };
@@ -110,12 +110,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || message.channel !== P.CHANNEL) {
     return false;
   }
-  if (sender.frameId !== 0 || !P.isPresenterPageUrl(sender.url)) {
-    sendResponse({ ok: false, error: P.ERRORS.notPresenter });
+  if (sender.frameId !== 0 || !P.isFieldPageUrl(sender.url)) {
+    sendResponse({ ok: false, error: P.ERRORS.notField });
     return false;
   }
-  const presenterTab = sender.tab;
-  serialize(() => handle(message, presenterTab))
+  const fieldTab = sender.tab;
+  serialize(() => handle(message, fieldTab))
     .then(sendResponse)
     .catch(() => sendResponse({ ok: false, error: P.ERRORS.unknown }));
   return true;
@@ -126,9 +126,9 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   serialize(async () => {
     const map = await loadMap();
     let changed = false;
-    for (const [presenterId, openedId] of Object.entries(map)) {
-      if (presenterId === String(tabId) || openedId === tabId) {
-        delete map[presenterId];
+    for (const [fieldTabId, openedId] of Object.entries(map)) {
+      if (fieldTabId === String(tabId) || openedId === tabId) {
+        delete map[fieldTabId];
         changed = true;
       }
     }

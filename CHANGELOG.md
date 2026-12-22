@@ -6,6 +6,8 @@
 
 - 発表画面の Chrome 拡張機能（`extensions/presenter-chrome` 0.1.0）。Field の発表画面から
   送られた資料のページを同じウィンドウの新しいタブで開き、発表画面のタブに戻す。
+- 同じ拡張機能の 0.2.0。発表画面だけでなく Field のどの画面からも使えるようにし、名前を
+  「TACHYON Field 画面ヘルパー」に変えた。Chrome ウェブストアに出す zip と掲載内容を足した。
 
 ## typescript 0.1.2
 

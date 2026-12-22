@@ -1,10 +1,18 @@
 {
   "manifest_version": 3,
-  "name": "TACHYON Field 発表画面ヘルパー",
-  "description": "TACHYON Field の発表画面から送られた資料のページを、同じウィンドウの新しいタブで開きます。",
-  "version": "0.1.0",
+  "name": "TACHYON Field 画面ヘルパー",
+  "description": "TACHYON Field の画面から資料やページを同じウィンドウの新しいタブで開き、見終わったら元の画面に戻します。",
+  "version": "0.2.0",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "minimum_chrome_version": "102",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "background": {
     "service_worker": "background.js"
   },
@@ -17,7 +25,10 @@
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],
-      "js": ["protocol.js", "content.js"],
+      "js": [
+        "protocol.js",
+        "content.js"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }

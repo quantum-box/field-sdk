@@ -1,4 +1,4 @@
-// 発表画面とこの拡張機能のあいだで使うメッセージの決まりごと。
+// Field の画面とこの拡張機能のあいだで使うメッセージの決まりごと。
 // 拡張機能の中（content.js と background.js）と Node のテストの両方から読む。
 // ここには chrome.* を使わない関数だけを置く。
 (function (root) {
@@ -11,7 +11,7 @@
 
   const ERRORS = {
     invalidUrl: '開けないアドレスです（http または https のアドレスだけ開けます）',
-    notPresenter: '発表画面以外からは操作できません',
+    notField: 'Field の画面以外からは操作できません',
     unknown: 'うまく動きませんでした。もう一度お試しください',
     noTab: 'タブが見つかりません',
     extensionReloaded: '拡張機能が更新されました。ページを読み込み直してください',
@@ -32,20 +32,15 @@
     return false;
   }
 
-  // 発表画面のパスかどうか（発表画面のアドレスは /present で終わる）。
-  function isPresenterPath(pathname) {
-    return typeof pathname === 'string' && pathname.includes('/present');
-  }
-
-  // 文字列のアドレスが Field の発表画面かどうか。background.js が送り主を確かめるのに使う。
-  function isPresenterPageUrl(url) {
+  // 文字列のアドレスが Field の画面かどうか。background.js が送り主を確かめるのに使う。
+  function isFieldPageUrl(url) {
     let parsed;
     try {
       parsed = new URL(url);
     } catch {
       return false;
     }
-    return isFieldLocation(parsed.protocol, parsed.hostname) && isPresenterPath(parsed.pathname);
+    return isFieldLocation(parsed.protocol, parsed.hostname);
   }
 
   // 開いてよいアドレスなら正規化した文字列を、だめなら null を返す。
@@ -72,7 +67,7 @@
     return normalized;
   }
 
-  // 発表画面から来たメッセージを読む。
+  // Field の画面から来たメッセージを読む。
   // - この拡張機能あてでなければ null（黙って無視する）。
   // - 形は合っているが中身がだめなら { type, requestId, error }。
   // - 正しければ { type, requestId, url? }。
@@ -125,8 +120,7 @@
     REQUEST_TYPES,
     ERRORS,
     isFieldLocation,
-    isPresenterPath,
-    isPresenterPageUrl,
+    isFieldPageUrl,
     validateOpenUrl,
     parsePageMessage,
     readyMessage,

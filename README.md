@@ -30,11 +30,10 @@ SDK does not cover yet.
 
 See [its README](plugins/field-sdk/README.md) for Codex and local use.
 
-## 発表画面の Chrome 拡張機能
+## Chrome 拡張機能「TACHYON Field 画面ヘルパー」
 
-[`extensions/presenter-chrome`](extensions/presenter-chrome) は、Field の発表画面を
-オンライン商談で画面共有しているときに、Field が選んだ資料のページを同じウィンドウの
-新しいタブで開き、終わったら発表画面に戻すための Chrome 拡張機能です。
+[`extensions/presenter-chrome`](extensions/presenter-chrome) は、Field の画面から資料やページを
+同じウィンドウの新しいタブで開き、終わったら元の画面に戻すための Chrome 拡張機能です。
 入れ方・使い方・ページとのやりとりの決まりごとは [その README](extensions/presenter-chrome/README.md) にあります。
 
 ## Authentication
